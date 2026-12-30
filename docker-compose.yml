@@ -28,5 +28,14 @@ services:
     depends_on:
       - db
 
+  frontend:
+    build: ./frontend
+    container_name: detective_judge_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
