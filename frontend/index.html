@@ -38,6 +38,20 @@
     .verdict {
       font-weight: bold;
       color: #0f766e;
+      margin-top: 6px;
+    }
+    .meta {
+      font-size: 13px;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+    .delete-btn {
+      width: auto;
+      padding: 6px 12px;
+      margin-top: 10px;
+      margin-bottom: 0;
+      background: #b91c1c;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -60,6 +74,25 @@
   <script>
     const API_URL = "http://localhost:5000/clues";
 
+   function escapeHtml(text) {
+      return String(text ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function deleteClue(id) {
+      const status = document.getElementById("status");
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        status.textContent = "Could not delete clue.";
+        return;
+      }
+      status.textContent = `Clue #${id} deleted.`;
+      loadClues();
+    }
+
     async function loadClues() {
       const res = await fetch(API_URL);
       const data = await res.json();
@@ -70,9 +103,11 @@
         const div = document.createElement("div");
         div.className = "card";
         div.innerHTML = `
-          <div><strong>Suspect:</strong> ${item.suspect_name}</div>
-          <div><strong>Clue:</strong> ${item.clue_text}</div>
-          <div class="verdict">Verdict: ${item.verdict}</div>
+          <div><strong>Suspect:</strong> ${escapeHtml(item.suspect_name)}</div>
+          <div><strong>Clue:</strong> ${escapeHtml(item.clue_text)}</div>
+          <div class="verdict">Verdict: ${escapeHtml(item.verdict)} (Score: ${escapeHtml(item.confidence_score)}/10)</div>
+          <div class="meta"><strong>Reasoning:</strong> ${escapeHtml(item.reasoning || "N/A")}</div>
+          <button class="delete-btn" onclick="deleteClue(${item.id})">Delete</button>
         `;
         list.appendChild(div);
       }
