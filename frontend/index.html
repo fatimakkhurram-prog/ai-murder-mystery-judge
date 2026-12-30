@@ -4,9 +4,103 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Detective Clue Judge</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 680px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #f6f7f9;
+      color: #1f2937;
+    }
+    form, .card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    button {
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .verdict {
+      font-weight: bold;
+      color: #0f766e;
+    }
+  </style>
 </head>
 <body>
   <h1>AI Murder Mystery / Detective Clue Judge</h1>
-  <p>Frontend container is running.</p>
+
+  <form id="clueForm">
+    <label for="suspect">Suspect Name</label>
+    <input id="suspect" type="text" placeholder="e.g. Inspector Rehman" required />
+
+    <label for="clue">Clue</label>
+    <textarea id="clue" rows="3" placeholder="Write the clue details..." required></textarea>
+
+    <button type="submit">Submit Clue</button>
+  </form>
+
+  <div id="status"></div>
+  <div id="cluesList"></div>
+
+  <script>
+    const API_URL = "http://localhost:5000/clues";
+
+    async function loadClues() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const list = document.getElementById("cluesList");
+      list.innerHTML = "";
+
+      for (const item of data.clues || []) {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div><strong>Suspect:</strong> ${item.suspect_name}</div>
+          <div><strong>Clue:</strong> ${item.clue_text}</div>
+          <div class="verdict">Verdict: ${item.verdict}</div>
+        `;
+        list.appendChild(div);
+      }
+    }
+
+    document.getElementById("clueForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      const suspect_name = document.getElementById("suspect").value.trim();
+      const clue_text = document.getElementById("clue").value.trim();
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ suspect_name, clue_text }),
+      });
+
+      if (!res.ok) {
+        status.textContent = "Error submitting clue (check if CORS is enabled on backend).";
+        return;
+      }
+
+      status.textContent = "Clue saved!";
+      document.getElementById("clueForm").reset();
+      loadClues();
+    });
+
+    loadClues();
+  </script>
 </body>
 </html>

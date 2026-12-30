@@ -1,9 +1,10 @@
+from flask_cors import CORS
 import os
 import psycopg2
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-
+CORS(app)
 
 def get_db_connection():
     return psycopg2.connect(
